@@ -2,15 +2,18 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0B0C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
 <title>myDASH</title>
 <style>
 :root{--acc:#C6F542;--bg:#0B0B0C;--card:#19191B;--card2:#232326;--mut:#8A8A8E;--red:#FF453A;--amb:#FFD60A;}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);touch-action:none;overscroll-behavior:none;}
 body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
-#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.3);z-index:1;}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;}
+#shade{position:absolute;inset:0;z-index:1;background:#000;pointer-events:none;}
 #vid.mir{transform:scaleX(-1);}
 #cv{position:absolute;inset:0;z-index:2;}
 #gl{position:absolute;inset:0;width:100%;height:100%;z-index:3;display:none;touch-action:none;}
@@ -88,6 +91,8 @@ body:not(.m3) .o3{display:none!important;}
   .chip:hover,.tgl:hover{border-color:rgba(255,255,255,.28);}
   .mt.on:hover{background:var(--acc);color:#0B0B0C;}
 }
+#b-rec.on{color:var(--red);background:rgba(255,69,58,.12);}
+#b-rec.on svg{fill:var(--red);}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
 #ax-x{color:#FF6B6B;border-color:rgba(255,107,107,.4);}
 #ax-y{color:var(--acc);border-color:rgba(198,245,66,.4);}
@@ -99,6 +104,7 @@ body:not(.m3) .o3{display:none!important;}
 </head>
 <body>
 <video id="vid" playsinline muted autoplay></video>
+<div id="shade"></div>
 <canvas id="cv"></canvas>
 <canvas id="gl"></canvas>
 <div id="joy"><div id="knob"></div></div>
@@ -168,7 +174,7 @@ body:not(.m3) .o3{display:none!important;}
           <button class="chip off" id="v-mic">МІКРО</button>
           <button class="chip" id="v-lang">UK</button>
           <button class="chip" id="v-txt">TXT</button>
-          <button class="chip" id="v-doc">DOC</button>
+          <button class="chip" id="v-doc">HTML</button>
           <button class="chip" id="v-pdf">PDF</button>
           <button class="chip warn" id="v-clr">СТЕРТИ</button>
         </div>
@@ -187,6 +193,8 @@ body:not(.m3) .o3{display:none!important;}
     <button class="btn o3" id="b-edit" aria-label="Редактор"><svg viewBox="0 0 24 24"><path d="M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2l-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z"/></svg><span>Редакт</span></button>
     <button class="btn o3" id="b-export" aria-label="Експорт"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg><span>Експорт</span></button>
     <button class="btn" id="b-mic" aria-label="Мова"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg><span>Мова</span></button>
+    <button class="btn" id="b-shot" aria-label="Скріншот"><svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg><span>Фото</span></button>
+    <button class="btn" id="b-rec" aria-label="Запис"><svg viewBox="0 0 24 24"><path d="M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg><span>Запис</span></button>
     <button class="btn" id="b-set" aria-label="Налаштування"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7 7 0 0 0 .06-.94 7 7 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7 7 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54a7.3 7.3 0 0 0 1.62-.94l2.39.96c.19.12.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg><span>Налашт</span></button>
   </div>
 </div>
@@ -208,6 +216,11 @@ const TESS_COL='rgba(198,245,66,0.16)';
 const VER='0.10.14';
 const CDN=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}`;
 const MODELS='https://storage.googleapis.com/mediapipe-models';
+function setBr(b){ const e=$('shade'); if(e) e.style.opacity=String(1-b); }
+if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DEBUG=/[?&]debug/.test(location.search);
+let gyroP=Promise.resolve(), eqBuf=null, g3dirty=true;
+const loadingM={};
 const FONT="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 
 //#region PURE — чиста математика, ганяється у headless-харнесі
@@ -507,6 +520,27 @@ function applyTweaks(pos,tweaks){
   }
   return pos;
 }
+// One Euro filter над плоским масивом: у спокої гасить тремтіння, у русі майже без лагу.
+// mc — мін. частота зрізу (Гц), b — чутливість до швидкості, dc — зріз похідної.
+function makeOneEuro(n,mc,b,dc=1){
+  const px=new Float32Array(n), dx=new Float32Array(n);
+  let t0=0, init=false;
+  const al=(dt,c)=>{ const r=2*Math.PI*c*dt; return r/(r+1); };
+  return {
+    reset(){ init=false; },
+    filter(a,t){
+      if(!init||t<=t0){ px.set(a); dx.fill(0); t0=t; init=true; return a; }
+      const dt=(t-t0)/1000; t0=t;
+      const ad=al(dt,dc);
+      for(let i=0;i<n;i++){
+        dx[i]+=((a[i]-px[i])/dt-dx[i])*ad;
+        px[i]+=(a[i]-px[i])*al(dt,mc+b*Math.abs(dx[i]));
+        a[i]=px[i];
+      }
+      return a;
+    }
+  };
+}
 //#endregion PURE
 
 // ── РОЗМІРИ ────────────────────────────────────────────
@@ -642,19 +676,15 @@ const mk=async (Cls,urls,extra)=>{
 };
 // СЕГМ: легасі selfie_segmentation — модель усередині npm-пакета на jsDelivr
 async function mkSeg(){
-  const BASE='https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747';
-  await loadScript(`${BASE}/selfie_segmentation.js`);
-  const sg=new SelfieSegmentation({ locateFile:f=>`${BASE}/${f}` });
-  sg.setOptions({ modelSelection:0 });
-  sg.onResults(r=>{ segBusy=false; postSeg(r); });
-  await sg.initialize();
-  return sg;
+  const { ImageSegmenter }=await import(`${CDN}/vision_bundle.mjs`);
+  return await mk(ImageSegmenter,[`${MODELS}/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite`],
+    { outputCategoryMask:false, outputConfidenceMasks:true });
 }
 // ОБ'ЄКТИ: tfjs + coco-ssd (COCO 80 класів, lite_mobilenet_v2)
 async function mkObj(){
-  await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
-  await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
-  return await cocoSsd.load({ base:'lite_mobilenet_v2' });
+  const { ObjectDetector }=await import(`${CDN}/vision_bundle.mjs`);
+  return await mk(ObjectDetector,[`${MODELS}/object_detector/efficientdet_lite0/float16/latest/efficientdet_lite0.tflite`],
+    { scoreThreshold:0.3, maxResults:8 });
 }
 function adaptCoco(ds){
   return { detections: ds.map(d2=>({
@@ -696,10 +726,10 @@ async function initVision(){
     pose:{ msg:'Поза в строю', set:v=>PL=v,
       make:()=>mk(PoseLandmarker,[`${MODELS}/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task`],
         { numPoses:1 }) },
-    seg:{ msg:'Сегментація тут (legacy)', set:v=>SG=v, make:mkSeg },
-    obj:{ msg:'Обʼєкти бачу (COCO)', set:v=>OD=v, make:mkObj }
+    seg:{ msg:'Сегментація тут', set:v=>SG=v, make:mkSeg },
+    obj:{ msg:'Обʼєкти бачу (EfficientDet)', set:v=>OD=v, make:mkObj }
   };
-  const names=Object.keys(JOBS);
+  const names=['face','gest'];
   const res=await Promise.allSettled(names.map(async n=>{
     await loadModel(n);
     bump(JOBS[n].msg,13);
@@ -716,8 +746,9 @@ async function initVision(){
 const WEIGHTS={ face:2, gest:2, pose:1, seg:1, obj:1 };
 const HAS={ face:()=>FL, gest:()=>GR, pose:()=>PL, seg:()=>SG, obj:()=>OD };
 function rebuildQueue(){
-  const items=Object.keys(layer).filter(k=>layer[k]&&HAS[k]()).map(k=>[k,WEIGHTS[k]]);
-  const key=items.map(i=>i[0]).join(',');
+  const low=fpsV>0&&fpsV<15;
+  const items=Object.keys(layer).filter(k=>layer[k]&&HAS[k]()).map(k=>[k,WEIGHTS[k]+(low&&WEIGHTS[k]>1?1:0)]);
+  const key=items.map(i=>i[0]).join(',')+(low?'L':'');
   if(key!==queueKey){ queueKey=key; queue=items.length?buildQueue(items):[]; }
 }
 
@@ -735,9 +766,9 @@ function onFrame(){
     rebuildQueue();
     if(queue.length){
       const w=queue[frameNo%queue.length];
-      try{ dispatch(w,now); }catch(_){}
+      try{ dispatch(w,now); }catch(e){ if(DEBUG) console.warn('dispatch',w,e); }
     }
-    if(!mode3d) draw(now);
+    if(!mode3d){ draw(now); if(recOn||shotReq) capture(); }
     const dt=(now-lastT)||1; lastT=now;
     fpsV = fpsV ? fpsV*0.9+(1000/dt)*0.1 : 1000/dt;
     if(now-lastFpsUpd>300){
@@ -749,28 +780,40 @@ function onFrame(){
   }
   schedule();
 }
-function dispatch(w,now){
+function dispatch(w,now){ g3dirty=true;
   if(w==='face'){ faceRes=FL.detectForVideo(vid,now); postFace(now); }
   else if(w==='gest'){ gestRes=GR.recognizeForVideo(vid,now); postGest(now); }
-  else if(w==='pose'){ poseRes=PL.detectForVideo(vid,now); }
+  else if(w==='pose'){
+    poseRes=PL.detectForVideo(vid,now);
+    if(poseRes.landmarks&&poseRes.landmarks[0]) smoothLm(PSF,poseRes.landmarks[0],now);
+    else if(PSF.f) PSF.f.reset();
+  }
   else if(w==='seg'){
-    if(!segBusy){ segBusy=true; SG.send({ image:vid }).catch(()=>{ segBusy=false; }); }
+    SG.segmentForVideo(vid,now,postSeg);
   }
-  else if(w==='obj'){
-    if(!objBusy){
-      objBusy=true;
-      OD.detect(vid,8,0.3).then(ds=>{ objBusy=false; objRes=adaptCoco(ds); })
-        .catch(()=>{ objBusy=false; });
-    }
-  }
+  else if(w==='obj'){ objRes=OD.detectForVideo(vid,now); }
 }
 
 // ── ПОСТ-ОБРОБКА: ЛИЦЕ (міміка, поза, ірис) ───────────
 const ema=(o,v,k=0.3)=>o+(v-o)*k;
+const FF={mc:1.5,b:30}, PSF={mc:1.0,b:20}, HF=[], ANG=new Float32Array(3), AF=makeOneEuro(3,1.0,2.0);
+let lastHandN=0;
+function smoothLm(F,lm,t){
+  const n=lm.length*3;
+  if(!F.buf||F.buf.length!==n){ F.buf=new Float32Array(n); F.f=makeOneEuro(n,F.mc,F.b); }
+  const a=F.buf;
+  for(let i=0;i<lm.length;i++){ const p=lm[i]; a[i*3]=p.x; a[i*3+1]=p.y; a[i*3+2]=p.z||0; }
+  F.f.filter(a,t);
+  for(let i=0;i<lm.length;i++){ const p=lm[i]; p.x=a[i*3]; p.y=a[i*3+1]; p.z=a[i*3+2]; }
+}
+function resetSmooth(){
+  if(FF.f) FF.f.reset(); if(PSF.f) PSF.f.reset(); AF.reset();
+  for(const h of HF) if(h&&h.f) h.f.reset();
+}
 function bsMap(cats){ const m={}; for(const c of cats) m[c.categoryName]=c.score; return m; }
 function postFace(now){
   const lms=faceRes&&faceRes.faceLandmarks;
-  if(!lms||!lms.length){ hasPose=false; hasDist=false; gazeL=gazeR=null; faceBB=null; return; }
+  if(!lms||!lms.length){ if(FF.f) FF.f.reset(); AF.reset(); hasPose=false; hasDist=false; gazeL=gazeR=null; faceBB=null; return; }
   // Блендшейпи -> 5 метрів
   const bsl=faceRes.faceBlendshapes;
   if(bsl&&bsl.length){
@@ -790,10 +833,12 @@ function postFace(now){
   const mats=faceRes.facialTransformationMatrixes;
   if(mats&&mats.length&&mats[0].data){
     const e=eulerFromMat(mats[0].data);
-    yawS=ema(yawS,e.yaw); pitchS=ema(pitchS,e.pitch); rollS=ema(rollS,e.roll);
+    ANG[0]=e.yaw; ANG[1]=e.pitch; ANG[2]=e.roll; AF.filter(ANG,now);
+    yawS=ANG[0]; pitchS=ANG[1]; rollS=ANG[2];
     hasPose=true;
   } else hasPose=false;
   // Ірис -> дистанція + погляд
+  smoothLm(FF,lms[0],now);
   const lm=lms[0], vw=vid.videoWidth, vh=vid.videoHeight;
   { let a2=1,b2=0,c2=1,d2=0;
     for(const p of lm){ if(p.x<a2)a2=p.x; if(p.x>b2)b2=p.x; if(p.y<c2)c2=p.y; if(p.y>d2)d2=p.y; }
@@ -829,6 +874,8 @@ function postFace(now){
 // ── ПОСТ-ОБРОБКА: ЖЕСТИ (пінч-пензель, hold-дії) ──────
 function postGest(now){
   const raw=gestRes&&gestRes.landmarks?gestRes.landmarks:[];
+  if(raw.length!==lastHandN){ for(const h of HF) if(h&&h.f) h.f.reset(); lastHandN=raw.length; }
+  for(let i=0;i<raw.length;i++) smoothLm(HF[i]||(HF[i]={mc:1.5,b:30}),raw[i],now);
   handsOK=[]; gestsOK=[];
   for(let i=0;i<raw.length;i++){
     if(handPlausible(raw[i],faceBB)){
@@ -925,17 +972,22 @@ const segWork=document.createElement('canvas');
 const segWx=segWork.getContext('2d',{ willReadFrequently:true });
 function postSeg(res){
   try{
-    const m=res&&res.segmentationMask;
-    if(!m){ segCache=null; return; }
-    const gw=96, gh=96;
-    if(segWork.width!==gw||segWork.height!==gh){ segWork.width=gw; segWork.height=gh; }
-    segWx.clearRect(0,0,gw,gh);
-    segWx.drawImage(m,0,0,gw,gh);
-    const raw=segWx.getImageData(0,0,gw,gh).data;
-    let alphaVar=false;
-    for(let i=0;i<gw*gh;i+=37){ if(raw[i*4+3]<250){ alphaVar=true; break; } }
-    const grid=new Float32Array(gw*gh);
-    for(let i=0;i<gw*gh;i++) grid[i]=alphaVar ? raw[i*4+3]/255 : raw[i*4]/255;
+    const ms=res&&res.confidenceMasks;
+    if(!ms||!ms.length){ segCache=null; return; }
+    const m=ms.length>1?ms[1]:ms[0];
+    const src=m.getAsFloat32Array(), sw=m.width, sh=m.height;
+    const gw=96, gh=96, grid=new Float32Array(gw*gh);
+    let cs=0,bs=0,nc=0,nb=0;
+    for(let y=0;y<gh;y++){
+      const sy=Math.min(sh-1,(y*sh/gh)|0);
+      for(let x=0;x<gw;x++){
+        const v=src[sy*sw+Math.min(sw-1,(x*sw/gw)|0)];
+        grid[y*gw+x]=v;
+        if(x<6||x>gw-7||y<6||y>gh-7){ bs+=v; nb++; }
+        else if(x>gw/3&&x<gw*2/3&&y>gh/3&&y<gh*2/3){ cs+=v; nc++; }
+      }
+    }
+    if(bs/nb>cs/nc) for(let i=0;i<grid.length;i++) grid[i]=1-grid[i];   // автодетект «фон/людина»
     if(mcv.width!==gw||mcv.height!==gh){ mcv.width=gw; mcv.height=gh; }
     const img=mcX.createImageData(gw,gh), px=img.data;
     for(let i=0;i<grid.length;i++){
@@ -1328,7 +1380,7 @@ function draw(){
       ctx.fillText('ПОЗА ГОЛОВИ',W-12,cy-r-8);
       ctx.font=`11px ${FONT}`;
       ctx.fillText(`Y${dg(yawS)} P${dg(pitchS)} R${dg(rollS)}`,W-12,cy+r+12);
-      if(hasDist){
+      if(hasDist&&facing==='user'){
         ctx.fillStyle=ACC; ctx.font=`13px ${FONT}`;
         ctx.fillText(`ДИСТ ~${Math.round(distS)} СМ`,W-12,cy+r+27);
       }
@@ -1538,6 +1590,10 @@ function fillPts(obj,lms,a){
   obj.visible=o>0;
 }
 function upd3(dt){
+  if(g3dirty){ g3dirty=false; updGeo(); }
+  updCam(dt);
+}
+function updGeo(){
   const a=(vid.videoWidth||640)/(vid.videoHeight||480);
   const fl=layer.face&&faceRes&&faceRes.faceLandmarks&&faceRes.faceLandmarks.length?faceRes.faceLandmarks:null;
   const hl=layer.gest&&handsOK.length?handsOK:null;
@@ -1585,6 +1641,8 @@ function upd3(dt){
     geo3.inkL.visible=o>0;
   } else geo3.inkL.visible=false;
   }
+}
+function updCam(dt){
   if(fly){
     eulT.set(flyPitch,flyYaw,0,'YXZ');
     v3a.set(0,0,-1).applyEuler(eulT);
@@ -1613,6 +1671,7 @@ function loop3(){
   const tn=performance.now();
   const dt=t3last?Math.min(0.05,(tn-t3last)/1000):0.016;
   t3last=tn;
+  if(openPane==='p-edit') g3dirty=true;
   upd3(dt);
   const eb=(openPane==='p-edit')?1.5:1;
   if(micOn){
@@ -1620,6 +1679,7 @@ function loop3(){
     geo3.faceL.material.opacity=0.3+micLevel*0.35;
   } else applyPt(eb);
   renderer.render(scene,cam3);
+  if(recOn||shotReq) capture();
   requestAnimationFrame(loop3);
 }
 let threeLoading=false;
@@ -1634,7 +1694,7 @@ async function setMode(m3){
       catch(_){ threeLoading=false; toast('Three.js не доїхав. Мережа, ти шо.'); return; }
       threeLoading=false;
     }
-    mode3d=true;
+    mode3d=true; g3dirty=true;
     document.body.classList.add('m3');
     t3last=0;
     loop3();
@@ -1695,6 +1755,67 @@ $('e-ply').addEventListener('click',()=>{ setPane(null); doExport('ply'); });
 $('e-obj').addEventListener('click',()=>{ setPane(null); doExport('obj'); });
 $('e-glb').addEventListener('click',()=>{ setPane(null); doExport('glb'); });
 
+// ── СКРІН І ЗАПИС ЕКРАНА ──────────────────────────────
+const rcv=document.createElement('canvas'), rcx=rcv.getContext('2d');
+let recOn=false, shotReq=false, recorder=null, recChunks=[], recT0=0, recTick=0, recMime='';
+function composeFrame(){
+  const w=rcv.width, h=rcv.height; if(!w||!h) return;
+  rcx.setTransform(1,0,0,1,0,0);
+  rcx.fillStyle='#0B0B0C'; rcx.fillRect(0,0,w,h);
+  if(mode3d){ rcx.drawImage(glc,0,0,w,h); return; }
+  const vw=vid.videoWidth, vh=vid.videoHeight; if(!vw||!vh) return;
+  const m=coverMap(vw,vh,w,h);
+  rcx.save();
+  if(mirrored){ rcx.translate(w,0); rcx.scale(-1,1); }
+  rcx.drawImage(vid,m.ox,m.oy,m.dw,m.dh);
+  rcx.restore();
+  rcx.fillStyle='rgba(0,0,0,'+(1-cfg.br)+')'; rcx.fillRect(0,0,w,h);
+  rcx.drawImage(cv,0,0,w,h);
+}
+function capture(){
+  if(!recOn && (rcv.width!==cv.width||rcv.height!==cv.height)){ rcv.width=cv.width; rcv.height=cv.height; }
+  composeFrame();
+  if(shotReq){
+    shotReq=false;
+    rcv.toBlob(b=>{ if(b){ dl(`mydash_shot_${stamp()}.png`,b,'image/png'); toast('Скрін поїхав.'); } },'image/png');
+  }
+}
+function startRecording(){
+  if(typeof MediaRecorder==='undefined'||!rcv.captureStream){ toast('Запис тут не підтримується.'); return; }
+  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
+    .find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mt){ toast('Жоден відеоформат не підійшов.'); return; }
+  rcv.width=cv.width; rcv.height=cv.height; composeFrame();
+  const stm=rcv.captureStream(30);
+  if(micOn) for(const t of micTracks) stm.addTrack(t);
+  try{ recorder=new MediaRecorder(stm,{ mimeType:mt, videoBitsPerSecond:4000000 }); }
+  catch(e){ toast('Запис не стартанув: '+((e&&e.name)||'помилка')); return; }
+  recChunks=[]; recMime=mt.split(';')[0];
+  recorder.ondataavailable=e=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
+  recorder.onstop=()=>{
+    if(recChunks.length) dl(`mydash_rec_${stamp()}.${recMime==='video/mp4'?'mp4':'webm'}`,new Blob(recChunks,{type:recMime}),recMime);
+    recChunks=[];
+  };
+  recorder.start(1000);
+  recOn=true; recT0=performance.now();
+  $('b-rec').classList.add('on');
+  recTick=setInterval(()=>{
+    const sec=((performance.now()-recT0)/1000)|0, p2=v=>String(v).padStart(2,'0');
+    $('b-rec').querySelector('span').textContent=p2(sec/60|0)+':'+p2(sec%60);
+  },500);
+  toast('Запис пішов.');
+}
+function stopRecording(){
+  if(!recOn) return;
+  recOn=false; clearInterval(recTick);
+  try{ recorder.stop(); }catch(_){}
+  recorder=null;
+  const b=$('b-rec'); b.classList.remove('on'); b.querySelector('span').textContent='Запис';
+  toast('Запис збережено.');
+}
+$('b-shot').addEventListener('click',()=>{ shotReq=true; });
+$('b-rec').addEventListener('click',()=>{ recOn?stopRecording():startRecording(); });
+
 // ── КНОПКИ І ЧІПИ ──────────────────────────────────────
 $('b-flip').addEventListener('click',async ()=>{
   const b=$('b-flip');
@@ -1702,7 +1823,7 @@ $('b-flip').addEventListener('click',async ()=>{
   b.dataset.busy='1'; b.classList.add('off');
   const prev=facing;
   facing = facing==='user' ? 'environment' : 'user';
-  faceRes=gestRes=poseRes=objRes=null; segCache=null;
+  faceRes=gestRes=poseRes=objRes=null; segCache=null; resetSmooth();
   handsOK=[]; gestsOK=[]; faceBB=null;
   gazeL=gazeR=null; hasPose=hasDist=false;
   clearStrokes();
@@ -1723,17 +1844,18 @@ for(const k of ['face','gest','pose','seg','obj']){
   const el=$('c-'+k);
   el.classList.toggle('off',!layer[k]);
   el.addEventListener('click',()=>{
-    if(dead[k]){
+    if(dead[k]||!HAS[k]()){
+      if(loadingM[k]) return; loadingM[k]=1;
       toast('Пробую дотягнути модель…');
       el.classList.add('off');
       loadModel(k).then(()=>{
-        delete dead[k];
+        delete dead[k]; loadingM[k]=0;
         el.classList.remove('dead');
         layer[k]=true;
         el.classList.remove('off');
         toast('Модель на місці. Увімкнено.');
       }).catch(e2=>{
-        toast('Знову ні: '+((e2&&e2.name)||'помилка'));
+        loadingM[k]=0; toast('Знову ні: '+((e2&&e2.name)||'помилка'));
       });
       return;
     }
@@ -1784,7 +1906,7 @@ cv.addEventListener('pointerdown',()=>{ if(openPane) setPane(null); });
   grip.addEventListener('pointercancel',end);
 }
 const R=[
-  ['r-br','v-br', c=>Math.round(c.br*100),  (c,v)=>{ c.br=v/100; vid.style.filter='brightness('+c.br+')'; }],
+  ['r-br','v-br', c=>Math.round(c.br*100),  (c,v)=>{ c.br=v/100; setBr(c.br); }],
   ['r-ta','v-ta', c=>Math.round(c.ta*100),  (c,v)=>{ c.ta=v/100; }],
   ['r-lw','v-lw', c=>Math.round(c.lw*10),   (c,v)=>{ c.lw=v/10; }],
   ['r-thr','v-thr',c=>Math.round(c.thr*100),(c,v)=>{ c.thr=v/100; }],
@@ -1801,6 +1923,7 @@ function syncSheet(){
   for(const [tid,key] of T){
     const el=$(tid);
     el.classList.toggle('off',!cfg[key]);
+    el.setAttribute('aria-pressed',String(!!cfg[key]));
     el.textContent=cfg[key]?'[ВКЛ]':'[ВИКЛ]';
   }
 }
@@ -1820,14 +1943,14 @@ for(const [tid,key] of T){
 }
 $('s-reset').addEventListener('click',()=>{
   cfg={...CFG0};
-  vid.style.filter='brightness('+cfg.br+')';
+  setBr(cfg.br);
   if(grid3) grid3.visible=cfg.grid;
   applyPt();
   $('v-lang').textContent='UK';
   syncSheet(); saveCfg();
   toast('Скинуто в заводські.');
 });
-vid.style.filter='brightness('+cfg.br+')';
+setBr(cfg.br);
 syncSheet();
 
 // ── 3D-РЕДАКТОР: тап-пік точки + м'яка деформація по осі ──
@@ -1934,7 +2057,8 @@ function eqLoop(){
   if(!micOn) return;
   requestAnimationFrame(eqLoop);
   const N=analy.frequencyBinCount;
-  const buf=new Uint8Array(N);
+  if(!eqBuf||eqBuf.length!==N) eqBuf=new Uint8Array(N);
+  const buf=eqBuf;
   analy.getByteFrequencyData(buf);
   const W2=eqc.width, H2=eqc.height, bars=24, step=Math.floor(N/bars)||1;
   let sum=0;
@@ -2124,8 +2248,8 @@ $('v-txt').addEventListener('click',()=>{
 });
 $('v-doc').addEventListener('click',()=>{
   if(!steno.length){ toast('Стенограма порожня.'); return; }
-  dl(`mydash_steno_${stamp()}.doc`,stenoDoc(),'application/msword');
-  toast('DOC поїхав.');
+  dl(`mydash_steno_${stamp()}.html`,stenoDoc(),'text/html');
+  toast('HTML поїхав.');
 });
 $('v-pdf').addEventListener('click',()=>{
   if(!steno.length){ toast('Стенограма порожня.'); return; }
@@ -2137,6 +2261,8 @@ $('v-clr').addEventListener('click',()=>{ steno=[]; renderSteno(); toast('Сте
 let suspended=false, wantMic=false;
 function suspendAV(){
   if(suspended) return;
+  stopRecording();
+  autosave(true);
   suspended=true;
   wantMic=micOn;
   recWant=false;
@@ -2164,6 +2290,54 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',suspendAV);
 
+// ── ЗБЕРЕЖЕННЯ МІЖ СЕСІЯМИ: IndexedDB (стенограма + штрихи) ──
+const idb={
+  db:null,
+  open(){
+    return this.db||(this.db=new Promise((res,rej)=>{
+      const r=indexedDB.open('mydash',1);
+      r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+      r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+    }));
+  },
+  async get(k){
+    const db=await this.open();
+    return new Promise((res,rej)=>{
+      const q=db.transaction('kv').objectStore('kv').get(k);
+      q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error);
+    });
+  },
+  async set(k,v){
+    const db=await this.open();
+    return new Promise((res,rej)=>{
+      const t=db.transaction('kv','readwrite');
+      t.objectStore('kv').put(v,k);
+      t.oncomplete=()=>res(); t.onerror=()=>rej(t.error);
+    });
+  }
+};
+let sigS='', sigK='';
+const sigSteno=()=>steno.length+':'+(steno.length?steno[steno.length-1].text.length:0);
+const sigStrokes=()=>strokes.length+':'+strokeCount();
+function autosave(force){
+  try{
+    const a=sigSteno(), b=sigStrokes();
+    if(a!==sigS){ sigS=a; idb.set('steno',steno).catch(()=>{}); }
+    if(b!==sigK && (force||!pinch[0].on)){ sigK=b; idb.set('strokes',strokes).catch(()=>{}); }
+  }catch(_){}
+}
+async function restoreState(){
+  try{
+    const [st,sk]=await Promise.all([idb.get('steno'),idb.get('strokes')]);
+    let n=0;
+    if(Array.isArray(st)&&st.length&&!steno.length){ steno=st.filter(x=>x&&typeof x.text==='string'); n+=steno.length; }
+    if(Array.isArray(sk)&&sk.length&&!strokes.length){ strokes=sk.filter(q=>q&&Array.isArray(q.pts)&&q.pts.length>1); n+=strokes.length; }
+    if(n) toast('Відновив з минулого разу: '+steno.length+' реплік, '+strokes.length+' штрихів.',2600);
+  }catch(_){}
+  sigS=sigSteno(); sigK=sigStrokes();
+}
+if('indexedDB' in window) restoreState().then(()=>setInterval(autosave,2000));
+
 // ── BOOT ───────────────────────────────────────────────
 (async ()=>{
   try{
@@ -2173,7 +2347,11 @@ window.addEventListener('pagehide',suspendAV);
     st('Моделі їдуть фоном. Тисни СТАРТ.',10);
     const lstart=$('lstart');
     lstart.hidden=false;
-    await new Promise(res=>lstart.addEventListener('click',res,{ once:true }));
+    await new Promise(res=>lstart.addEventListener('click',()=>{
+      gyroP=initGyro();
+      try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC&&!actx){ actx=new AC(); actx.resume(); } }catch(_){}
+      res();
+    },{ once:true }));
     lstart.hidden=true;
     st('Дай добро на камеру й мікрофон (один запит)…',15);
     try{ await startAV(facing); }
@@ -2181,14 +2359,14 @@ window.addEventListener('pagehide',suspendAV);
     applyMirror();
     try{ await setMic(true); }catch(_){}
     st('І гіроскоп…',26);
-    await initGyro();
+    await gyroP;
     st('Камера є. Мізки ще їдуть…',30);
     try{ await vp; }
     catch(e){ throw { kind:'cdn', e }; }
     if(!FL&&!GR) throw { kind:'cdn', e:new Error('core') };
     st('Прогріваю делегатів…',95);
     try{
-      let t=performance.now();
+      let t=performance.now()-1000;
       if(vid.readyState>=2){
         for(const m of [FL,GR,PL]){
           if(!m) continue;
