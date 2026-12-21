@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0B0C">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230B0B0C'/%3E%3Ccircle cx='256' cy='256' r='120' fill='none' stroke='%23C6F542' stroke-width='28'/%3E%3Ccircle cx='256' cy='256' r='28' fill='%23C6F542'/%3E%3C/svg%3E">
 <title>myDASH</title>
 <style>
 :root{--acc:#C6F542;--bg:#0B0B0C;--card:#19191B;--card2:#232326;--mut:#8A8A8E;--red:#FF453A;--amb:#FFD60A;}
@@ -47,11 +47,11 @@ body:not(.m3) .o3{display:none!important;}
 .chip.dead{opacity:.25;}
 .chip.warn{color:var(--red);border-color:rgba(255,69,58,.35);}
 .chip:active{transform:scale(.95);}
-#drow{display:flex;align-items:center;justify-content:center;gap:3px;padding-top:6px;overflow-x:auto;scrollbar-width:none;}
+#drow{display:flex;align-items:center;justify-content:space-between;gap:2px;padding-top:6px;overflow:hidden;}
 #modetab{background:var(--card2);border-radius:12px;padding:3px;display:flex;flex:none;gap:2px;}
 .mt{width:48px;height:40px;border-radius:9px;background:transparent;border:none;color:var(--mut);font:inherit;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s,transform .08s;}
 .mt.on{background:var(--acc);color:#0B0B0C;}
-#drow .btn{width:44px;height:54px;flex:none;background:transparent;border:none;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s,transform .08s;}
+#drow .btn{flex:1;max-width:68px;min-width:0;height:54px;background:transparent;border:none;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s,transform .08s;}
 .btn svg{width:20px;height:20px;fill:var(--mut);}
 .btn span{font-size:10px;letter-spacing:.2px;}
 .btn.on{color:var(--acc);background:rgba(198,245,66,.12);}
@@ -93,6 +93,8 @@ body:not(.m3) .o3{display:none!important;}
 }
 #b-rec.on{color:var(--red);background:rgba(255,69,58,.12);}
 #b-rec.on svg{fill:var(--red);}
+#mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 8px 14px;}
+#mgrid .btn{height:60px;background:transparent;border:none;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;touch-action:manipulation;}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
 #ax-x{color:#FF6B6B;border-color:rgba(255,107,107,.4);}
 #ax-y{color:var(--acc);border-color:rgba(198,245,66,.4);}
@@ -113,6 +115,15 @@ body:not(.m3) .o3{display:none!important;}
 <div id="dock">
   <div id="grip"></div>
   <div id="dsec">
+    <div class="dpane" id="p-more"><div id="mgrid">
+      <button class="btn oe" id="b-flip" aria-label="Змінити камеру"><svg viewBox="0 0 24 24"><path d="M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 13c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 8.74A7.93 7.93 0 0 0 4 13c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg><span>Фліп</span></button>
+      <button class="btn oe" id="b-mask" aria-label="Маска"><svg viewBox="0 0 24 24"><path d="M9 11.75c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25S9.69 11.75 9 11.75zm6 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25S15.69 11.75 15 11.75zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-4c-2.33 0-4.32-1.45-5.12-3.5h1.67c.69 1.19 1.97 2 3.45 2s2.75-.81 3.45-2h1.67c-.8 2.05-2.79 3.5-5.12 3.5z"/></svg><span>Маска</span></button>
+      <button class="btn" id="b-shot" aria-label="Скріншот"><svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg><span>Фото</span></button>
+      <button class="btn o3" id="b-dive" aria-label="Пірнути"><svg viewBox="0 0 24 24"><path d="M11 4h2v10.17l3.59-3.58L18 12l-6 6-6-6 1.41-1.41L11 14.17V4zM4 20h16v2H4v-2z"/></svg><span>Пірнути</span></button>
+      <button class="btn o3" id="b-edit" aria-label="Редактор"><svg viewBox="0 0 24 24"><path d="M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2l-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z"/></svg><span>Редакт</span></button>
+      <button class="btn o3" id="b-export" aria-label="Експорт"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg><span>Експорт</span></button>
+      <button class="btn" id="b-set" aria-label="Налаштування"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7 7 0 0 0 .06-.94 7 7 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7 7 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54a7.3 7.3 0 0 0 1.62-.94l2.39.96c.19.12.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg><span>Налашт</span></button>
+    </div></div>
     <div class="dpane" id="p-set"><div class="dscroll">
       <div id="settabs">
         <button class="chip on" id="st-e">ЕФІР</button>
@@ -186,16 +197,10 @@ body:not(.m3) .o3{display:none!important;}
       <button class="mt on" id="m-efir">ЕФІР</button>
       <button class="mt" id="m-3d">3D</button>
     </div>
-    <button class="btn oe" id="b-flip" aria-label="Змінити камеру"><svg viewBox="0 0 24 24"><path d="M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 13c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 8.74A7.93 7.93 0 0 0 4 13c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg><span>Фліп</span></button>
     <button class="btn oe" id="b-layers" aria-label="Шари"><svg viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg><span>Шари</span></button>
-    <button class="btn oe" id="b-mask" aria-label="Маска"><svg viewBox="0 0 24 24"><path d="M9 11.75c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25S9.69 11.75 9 11.75zm6 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25S15.69 11.75 15 11.75zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-4c-2.33 0-4.32-1.45-5.12-3.5h1.67c.69 1.19 1.97 2 3.45 2s2.75-.81 3.45-2h1.67c-.8 2.05-2.79 3.5-5.12 3.5z"/></svg><span>Маска</span></button>
-    <button class="btn o3" id="b-dive" aria-label="Пірнути"><svg viewBox="0 0 24 24"><path d="M11 4h2v10.17l3.59-3.58L18 12l-6 6-6-6 1.41-1.41L11 14.17V4zM4 20h16v2H4v-2z"/></svg><span>Пірнути</span></button>
-    <button class="btn o3" id="b-edit" aria-label="Редактор"><svg viewBox="0 0 24 24"><path d="M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2l-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z"/></svg><span>Редакт</span></button>
-    <button class="btn o3" id="b-export" aria-label="Експорт"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg><span>Експорт</span></button>
-    <button class="btn" id="b-mic" aria-label="Мова"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg><span>Мова</span></button>
-    <button class="btn" id="b-shot" aria-label="Скріншот"><svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg><span>Фото</span></button>
     <button class="btn" id="b-rec" aria-label="Запис"><svg viewBox="0 0 24 24"><path d="M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg><span>Запис</span></button>
-    <button class="btn" id="b-set" aria-label="Налаштування"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7 7 0 0 0 .06-.94 7 7 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7 7 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54a7.3 7.3 0 0 0 1.62-.94l2.39.96c.19.12.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg><span>Налашт</span></button>
+    <button class="btn" id="b-mic" aria-label="Мова"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg><span>Мова</span></button>
+    <button class="btn" id="b-more" aria-label="Ще"><svg viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg><span>Ще</span></button>
   </div>
 </div>
 <div id="loader">
@@ -217,6 +222,15 @@ const VER='0.10.14';
 const CDN=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}`;
 const MODELS='https://storage.googleapis.com/mediapipe-models';
 function setBr(b){ const e=$('shade'); if(e) e.style.opacity=String(1-b); }
+try{
+  const c=document.createElement('canvas'); c.width=c.height=180;
+  const g=c.getContext('2d');
+  g.fillStyle='#0B0B0C'; g.fillRect(0,0,180,180);
+  g.strokeStyle='#C6F542'; g.lineWidth=10; g.beginPath(); g.arc(90,90,42,0,6.2832); g.stroke();
+  g.fillStyle='#C6F542'; g.beginPath(); g.arc(90,90,10,0,6.2832); g.fill();
+  const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=c.toDataURL('image/png');
+  document.head.appendChild(l);
+}catch(_){}
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 const DEBUG=/[?&]debug/.test(location.search);
 let gyroP=Promise.resolve(), eqBuf=null, g3dirty=true;
@@ -1875,10 +1889,11 @@ let openPane=null;
 function setPane(id){
   if(id && openPane===id) id=null;
   openPane=id;
-  for(const p of ['p-set','p-layers','p-export','p-voice','p-edit'])
+  for(const p of ['p-more','p-set','p-layers','p-export','p-voice','p-edit'])
     $(p).style.display=(p===id)?'block':'none';
   dock.classList.toggle('open',!!id);
   $('b-set').classList.toggle('on',id==='p-set');
+  $('b-more').classList.toggle('on',id==='p-more');
   $('b-layers').classList.toggle('on',id==='p-layers');
   $('b-export').classList.toggle('on',id==='p-export');
   $('b-mic').classList.toggle('on',id==='p-voice');
@@ -1896,6 +1911,8 @@ function setTab(t3){
 $('st-e').addEventListener('click',()=>setTab(false));
 $('st-3').addEventListener('click',()=>setTab(true));
 $('b-set').addEventListener('click',()=>setPane('p-set'));
+$('b-more').addEventListener('click',()=>setPane('p-more'));
+for(const id of ['b-flip','b-shot','b-mask','b-dive']) $(id).addEventListener('click',()=>{ if(openPane==='p-more') setPane(null); });
 cv.addEventListener('pointerdown',()=>{ if(openPane) setPane(null); });
 {
   let sy=null;
