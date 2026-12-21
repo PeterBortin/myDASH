@@ -93,6 +93,7 @@ body:not(.m3) .o3{display:none!important;}
 }
 #b-rec.on{color:var(--red);background:rgba(255,69,58,.12);}
 #b-rec.on svg{fill:var(--red);}
+#lver{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;letter-spacing:1px;color:var(--mut);}
 #mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 8px 14px;}
 #mgrid .btn{height:60px;background:transparent;border:none;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;touch-action:manipulation;}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
@@ -209,6 +210,7 @@ body:not(.m3) .o3{display:none!important;}
   <div id="ltxt">Розганяю тачку…</div>
   <button id="lstart" hidden>СТАРТ</button>
   <button id="retry" hidden>ЩЕ РАЗ</button>
+  <div id="lver"></div>
 </div>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -235,6 +237,8 @@ if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator
 const DEBUG=/[?&]debug/.test(location.search);
 let gyroP=Promise.resolve(), eqBuf=null, g3dirty=true;
 const loadingM={};
+const APP_VER='v.2';   // піднімай при кожному релізі
+$('lver').textContent=APP_VER; console.info('myDASH',APP_VER);
 const FONT="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 
 //#region PURE — чиста математика, ганяється у headless-харнесі
@@ -586,6 +590,33 @@ let vidTracks=[], micTracks=[];
 let frameNo=0, running=false, mode3d=false;
 let fpsV=0, lastT=performance.now(), lastFpsUpd=0, fpsTxt='--', fpsCol=ACC_D;
 let queue=[], queueKey='';
+// Нічний режим: якщо кадр темний, у моделі йде підсвітлений канвас («lighter»-проходи)
+const enh=document.createElement('canvas'), enhX=enh.getContext('2d');
+const lumC=document.createElement('canvas'); lumC.width=32; lumC.height=24;
+const lumX=lumC.getContext('2d',{ willReadFrequently:true });
+let gain=1, srcEl=null, segPrev=null;
+function measureLight(){
+  lumX.drawImage(vid,0,0,32,24);
+  const d=lumX.getImageData(0,0,32,24).data;
+  let sum=0;
+  for(let i=0;i<d.length;i+=4) sum+=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+  const m=sum/(d.length/4)+1;
+  gain+=(Math.max(1,Math.min(4,105/m))-gain)*0.3;
+}
+function prepSrc(){
+  if(frameNo%20===1) measureLight();
+  const vw=vid.videoWidth, vh=vid.videoHeight;
+  if(gain<1.25||!vw){ srcEl=vid; return; }
+  const w=Math.min(480,vw), h=Math.round(w*vh/vw);
+  if(enh.width!==w||enh.height!==h){ enh.width=w; enh.height=h; }
+  enhX.globalCompositeOperation='source-over'; enhX.globalAlpha=1;
+  enhX.drawImage(vid,0,0,w,h);
+  enhX.globalCompositeOperation='lighter';
+  enhX.globalAlpha=Math.min(1,gain-1); enhX.drawImage(enh,0,0);
+  if(gain>2){ enhX.globalAlpha=Math.min(1,gain/2-1); enhX.drawImage(enh,0,0); }
+  enhX.globalAlpha=1; enhX.globalCompositeOperation='source-over';
+  srcEl=enh;
+}
 
 // HUD-згладжені величини
 const meters={ smile:0, brow:0, squint:0, jaw:0, blink:0 };
@@ -665,18 +696,8 @@ function applyMirror(){
 
 // ── НЕЙРОНКИ: 3×tasks-vision + legacy seg + tfjs coco-ssd ──
 let fsv=null, JOBS=null, MPFace=null;
-let segBusy=false, objBusy=false;
 const deadErr={};
 const FACE_URL=`${MODELS}/face_landmarker/face_landmarker/float16/1/face_landmarker.task`;
-function loadScript(u){
-  return new Promise((res,rej)=>{
-    const s=document.createElement('script');
-    s.src=u; s.crossOrigin='anonymous';
-    s.onload=res;
-    s.onerror=()=>rej(new Error('script'));
-    document.head.appendChild(s);
-  });
-}
 const mk=async (Cls,urls,extra)=>{
   let lastErr=null;
   for(const u of urls){
@@ -699,12 +720,6 @@ async function mkObj(){
   const { ObjectDetector }=await import(`${CDN}/vision_bundle.mjs`);
   return await mk(ObjectDetector,[`${MODELS}/object_detector/efficientdet_lite0/float16/latest/efficientdet_lite0.tflite`],
     { scoreThreshold:0.3, maxResults:8 });
-}
-function adaptCoco(ds){
-  return { detections: ds.map(d2=>({
-    boundingBox:{ originX:d2.bbox[0], originY:d2.bbox[1], width:d2.bbox[2], height:d2.bbox[3] },
-    categories:[{ categoryName:d2.class, score:d2.score }]
-  })) };
 }
 async function loadModel(name){
   const j=JOBS[name];
@@ -738,8 +753,8 @@ async function initVision(){
         { numHands:2, minHandDetectionConfidence:0.7,
           minHandPresenceConfidence:0.7, minTrackingConfidence:0.6 }) },
     pose:{ msg:'Поза в строю', set:v=>PL=v,
-      make:()=>mk(PoseLandmarker,[`${MODELS}/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task`],
-        { numPoses:1 }) },
+      make:()=>mk(PoseLandmarker,[`${MODELS}/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task`],
+        { numPoses:1, minPoseDetectionConfidence:0.35, minPosePresenceConfidence:0.35, minTrackingConfidence:0.35 }) },
     seg:{ msg:'Сегментація тут', set:v=>SG=v, make:mkSeg },
     obj:{ msg:'Обʼєкти бачу (EfficientDet)', set:v=>OD=v, make:mkObj }
   };
@@ -777,7 +792,7 @@ function onFrame(){
   const now=performance.now();
   if(vid.readyState>=2 && vid.videoWidth){
     frameNo++;
-    rebuildQueue();
+    rebuildQueue(); prepSrc();
     if(queue.length){
       const w=queue[frameNo%queue.length];
       try{ dispatch(w,now); }catch(e){ if(DEBUG) console.warn('dispatch',w,e); }
@@ -787,7 +802,7 @@ function onFrame(){
     fpsV = fpsV ? fpsV*0.9+(1000/dt)*0.1 : 1000/dt;
     if(now-lastFpsUpd>300){
       const f=Math.round(fpsV);
-      fpsTxt=f+' fps';
+      fpsTxt=f+' fps'+(gain>1.25?' · НІЧ ×'+gain.toFixed(1):'');
       fpsCol = f<15?RED : f<24?AMBER : ACC_D;
       lastFpsUpd=now;
     }
@@ -795,17 +810,17 @@ function onFrame(){
   schedule();
 }
 function dispatch(w,now){ g3dirty=true;
-  if(w==='face'){ faceRes=FL.detectForVideo(vid,now); postFace(now); }
-  else if(w==='gest'){ gestRes=GR.recognizeForVideo(vid,now); postGest(now); }
+  if(w==='face'){ faceRes=FL.detectForVideo(srcEl||vid,now); postFace(now); }
+  else if(w==='gest'){ gestRes=GR.recognizeForVideo(srcEl||vid,now); postGest(now); }
   else if(w==='pose'){
-    poseRes=PL.detectForVideo(vid,now);
+    poseRes=PL.detectForVideo(srcEl||vid,now);
     if(poseRes.landmarks&&poseRes.landmarks[0]) smoothLm(PSF,poseRes.landmarks[0],now);
     else if(PSF.f) PSF.f.reset();
   }
   else if(w==='seg'){
-    SG.segmentForVideo(vid,now,postSeg);
+    SG.segmentForVideo(srcEl||vid,now,postSeg);
   }
-  else if(w==='obj'){ objRes=OD.detectForVideo(vid,now); }
+  else if(w==='obj'){ objRes=OD.detectForVideo(srcEl||vid,now); }
 }
 
 // ── ПОСТ-ОБРОБКА: ЛИЦЕ (міміка, поза, ірис) ───────────
@@ -982,15 +997,13 @@ function postGest(now){
 
 // ── ПОСТ-ОБРОБКА: СЕГМЕНТАЦІЯ ─────────────────────────
 const mcv=document.createElement('canvas'), mcX=mcv.getContext('2d');
-const segWork=document.createElement('canvas');
-const segWx=segWork.getContext('2d',{ willReadFrequently:true });
 function postSeg(res){
   try{
     const ms=res&&res.confidenceMasks;
     if(!ms||!ms.length){ segCache=null; return; }
     const m=ms.length>1?ms[1]:ms[0];
     const src=m.getAsFloat32Array(), sw=m.width, sh=m.height;
-    const gw=96, gh=96, grid=new Float32Array(gw*gh);
+    const gw=128, gh=128, grid=new Float32Array(gw*gh);
     let cs=0,bs=0,nc=0,nb=0;
     for(let y=0;y<gh;y++){
       const sy=Math.min(sh-1,(y*sh/gh)|0);
@@ -1002,6 +1015,8 @@ function postSeg(res){
       }
     }
     if(bs/nb>cs/nc) for(let i=0;i<grid.length;i++) grid[i]=1-grid[i];   // автодетект «фон/людина»
+    if(!segPrev||segPrev.length!==grid.length) segPrev=grid.slice();    // темпоральне згладжування маски
+    else for(let i=0;i<grid.length;i++){ segPrev[i]+=(grid[i]-segPrev[i])*0.55; grid[i]=segPrev[i]; }
     if(mcv.width!==gw||mcv.height!==gh){ mcv.width=gw; mcv.height=gh; }
     const img=mcX.createImageData(gw,gh), px=img.data;
     for(let i=0;i<grid.length;i++){
@@ -1017,6 +1032,7 @@ function postSeg(res){
 let maskOn=false, maskImg=null, maskLms=null, FLI=null, TRIS=null, warpBox=null;
 const warpCv=document.createElement('canvas'), warpX=warpCv.getContext('2d');
 const warpGl=document.createElement('canvas');
+warpGl.addEventListener('webglcontextlost',e=>{ e.preventDefault(); wglOK=false; wTex=null; wPos=null; });
 let wgl=null, wglOK=false, wTex=null, wBuf=null, wUV=null, wPos=null, wN=0, wLocP=0, wLocT=0;
 function initWGL(){
   try{
@@ -1261,8 +1277,9 @@ function draw(){
   // 2. Поза
   if(layer.pose && poseRes && poseRes.landmarks){
     for(const lm of poseRes.landmarks){
-      strokeConn(lm,PCONN,'rgba(198,245,66,.45)',2,ox,oy,dw,dh);
-      dots(lm,'rgba(198,245,66,.6)',2.5,ox,oy,dw,dh);
+      const vis=p=>(p.visibility===undefined?1:p.visibility)>0.45;   // не малюємо «вгадані» точки
+      strokeConn(lm,PCONN.filter(c=>vis(lm[c.start])&&vis(lm[c.end])),'rgba(198,245,66,.45)',2,ox,oy,dw,dh);
+      dots(lm.filter(vis),'rgba(198,245,66,.6)',2.5,ox,oy,dw,dh);
     }
   }
 
@@ -1404,7 +1421,7 @@ function draw(){
   // 9. FPS у куті канваса
   ctx.font=`14px ${FONT}`; ctx.textAlign='left';
   ctx.fillStyle='rgba(11,11,12,.6)';
-  ctx.fillRect(8,8,66,18);
+  ctx.fillRect(8,8,ctx.measureText(fpsTxt).width+8,18);
   ctx.fillStyle=fpsCol;
   ctx.fillText(fpsTxt,12,22);
 }
@@ -1837,7 +1854,7 @@ $('b-flip').addEventListener('click',async ()=>{
   b.dataset.busy='1'; b.classList.add('off');
   const prev=facing;
   facing = facing==='user' ? 'environment' : 'user';
-  faceRes=gestRes=poseRes=objRes=null; segCache=null; resetSmooth();
+  faceRes=gestRes=poseRes=objRes=null; segCache=null; segPrev=null; resetSmooth();
   handsOK=[]; gestsOK=[]; faceBB=null;
   gazeL=gazeR=null; hasPose=hasDist=false;
   clearStrokes();
@@ -1851,7 +1868,7 @@ const CHIP_RES={
   face:()=>{ faceRes=null; gazeL=gazeR=null; hasPose=hasDist=false; },
   gest:()=>{ gestRes=null; handsOK=[]; gestsOK=[]; },
   pose:()=>{ poseRes=null; },
-  seg:()=>{ segCache=null; },
+  seg:()=>{ segCache=null; segPrev=null; },
   obj:()=>{ objRes=null; }
 };
 for(const k of ['face','gest','pose','seg','obj']){
@@ -1859,6 +1876,7 @@ for(const k of ['face','gest','pose','seg','obj']){
   el.classList.toggle('off',!layer[k]);
   el.addEventListener('click',()=>{
     if(dead[k]||!HAS[k]()){
+      if(!fsv){ toast('Рушій ще вантажиться, зачекай.'); return; }
       if(loadingM[k]) return; loadingM[k]=1;
       toast('Пробую дотягнути модель…');
       el.classList.add('off');
@@ -2106,6 +2124,7 @@ function startRec(){
       finText=(finText+' '+fin).trim().split(/\s+/).slice(-24).join(' ');
       sfin.textContent=finText+' ';
       steno.push({ ts:clk(), text:fin.trim() });
+      if(steno.length>1000) steno.shift();
       if(openPane==='p-voice') renderSteno();
     }
     sint.textContent=intm;
@@ -2223,7 +2242,7 @@ function stenoPdf(){
   dl(`mydash_steno_${stamp()}.pdf`,writePDF(pages),'application/pdf');
   toast('PDF: '+np+' стор.');
 }
-let gyroOK=false, gyroPrev=null;
+let gyroPrev=null;
 async function initGyro(){
   try{
     if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function'){
@@ -2241,7 +2260,6 @@ async function initGyro(){
       }
       gyroPrev={ a:e.alpha, b:e.beta };
     });
-    gyroOK=true;
   }catch(_){}
 }
 $('b-mic').addEventListener('click',()=>setPane('p-voice'));
@@ -2306,6 +2324,7 @@ document.addEventListener('visibilitychange',()=>{
   else resumeAV();
 });
 window.addEventListener('pagehide',suspendAV);
+window.addEventListener('pageshow',e=>{ if(e.persisted) resumeAV(); });
 
 // ── ЗБЕРЕЖЕННЯ МІЖ СЕСІЯМИ: IndexedDB (стенограма + штрихи) ──
 const idb={
