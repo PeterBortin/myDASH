@@ -93,6 +93,8 @@ body:not(.m3) .o3{display:none!important;}
 }
 #b-rec.on{color:var(--red);background:rgba(255,69,58,.12);}
 #b-rec.on svg{fill:var(--red);}
+#lline{white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:var(--acc);min-height:1.2em;display:none;}
+#subs.lip #lline{display:block;}
 #lver{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;letter-spacing:1px;color:var(--mut);}
 #mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 8px 14px;}
 #mgrid .btn{height:60px;background:transparent;border:none;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;touch-action:manipulation;}
@@ -112,7 +114,7 @@ body:not(.m3) .o3{display:none!important;}
 <canvas id="gl"></canvas>
 <div id="joy"><div id="knob"></div></div>
 <div id="toastbox"></div>
-<div id="subs"><canvas id="eq" width="320" height="26"></canvas><div id="sline"><span id="sfin"></span><span id="sint"></span></div></div>
+<div id="subs"><canvas id="eq" width="320" height="26"></canvas><div id="sline"><span id="sfin"></span><span id="sint"></span></div><div id="lline"></div></div>
 <div id="dock">
   <div id="grip"></div>
   <div id="dsec">
@@ -123,6 +125,7 @@ body:not(.m3) .o3{display:none!important;}
       <button class="btn o3" id="b-dive" aria-label="Пірнути"><svg viewBox="0 0 24 24"><path d="M11 4h2v10.17l3.59-3.58L18 12l-6 6-6-6 1.41-1.41L11 14.17V4zM4 20h16v2H4v-2z"/></svg><span>Пірнути</span></button>
       <button class="btn o3" id="b-edit" aria-label="Редактор"><svg viewBox="0 0 24 24"><path d="M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2l-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z"/></svg><span>Редакт</span></button>
       <button class="btn o3" id="b-export" aria-label="Експорт"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg><span>Експорт</span></button>
+      <button class="btn" id="b-lip" aria-label="Губи"><svg viewBox="0 0 24 24"><path d="M2 12c3-5 6-6 10-3 4-3 7-2 10 3-3 5-6 7-10 7S5 17 2 12z"/></svg><span>Губи</span></button>
       <button class="btn" id="b-set" aria-label="Налаштування"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7 7 0 0 0 .06-.94 7 7 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7 7 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54a7.3 7.3 0 0 0 1.62-.94l2.39.96c.19.12.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg><span>Налашт</span></button>
     </div></div>
     <div class="dpane" id="p-set"><div class="dscroll">
@@ -142,6 +145,7 @@ body:not(.m3) .o3{display:none!important;}
         <div class="srow"><span>КОНТУР СЕГМ.</span><button class="tgl" id="g-edge">ВКЛ</button></div>
         <div class="srow"><span>ЗАТЕМНЕННЯ СЕГМ.</span><button class="tgl" id="g-dim">ВКЛ</button></div>
         <div class="srow"><span>МАСКА ПРОЗОРІСТЬ</span><input type="range" id="r-mo" min="20" max="100" step="5"><span class="sv" id="v-mo"></span></div>
+        <div class="srow"><span>ГУБИ: VSR-СЕРВЕР</span><button class="tgl" id="g-vsr">ЗАДАТИ</button></div>
         <div class="srow"><span>ФОТО МАСКИ</span><span class="btnpair"><button class="tgl" id="g-photo">ОБРАТИ</button><button class="tgl" id="g-photoclr">СКИНУТИ</button></span></div>
       </div>
       <div id="sg-3" hidden>
@@ -237,7 +241,7 @@ if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator
 const DEBUG=/[?&]debug/.test(location.search);
 let gyroP=Promise.resolve(), eqBuf=null, g3dirty=true;
 const loadingM={};
-const APP_VER='v.2';   // піднімай при кожному релізі
+const APP_VER='v.3';   // піднімай при кожному релізі
 $('lver').textContent=APP_VER; console.info('myDASH',APP_VER);
 const FONT="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 
@@ -559,6 +563,14 @@ function makeOneEuro(n,mc,b,dc=1){
     }
   };
 }
+// Груба «віземна» класифікація рота за блендшейпами (не слова, а форма губ)
+function visemeOf(b){
+  if(b.jaw<0.1&&(b.press>0.3||b.close>0.5)) return 'М';
+  if(b.funnel+b.pucker>0.55) return 'О';
+  if(b.jaw>0.35) return 'А';
+  if(b.smile>0.35) return 'І';
+  return b.jaw<0.1?'·':'Н';
+}
 //#endregion PURE
 
 // ── РОЗМІРИ ────────────────────────────────────────────
@@ -580,7 +592,7 @@ resize();
 // ── СТАН ───────────────────────────────────────────────
 let FL=null, GR=null, PL=null, SG=null, OD=null;
 let TESS,REYE,LEYE,RIRIS,LIRIS,HCONN,PCONN;
-let REYE_IDX,LEYE_IDX,RIRIS_IDX,LIRIS_IDX;
+let REYE_IDX,LEYE_IDX,RIRIS_IDX,LIRIS_IDX,LIPS_IDX;
 let faceRes=null, gestRes=null, poseRes=null, objRes=null, segCache=null;
 let handsOK=[], gestsOK=[], faceBB=null;
 const layer={ face:true, gest:true, pose:false, seg:false, obj:false };
@@ -743,6 +755,7 @@ async function initVision(){
   PCONN=PoseLandmarker.POSE_CONNECTIONS;
   REYE_IDX=uniqIdx(REYE); LEYE_IDX=uniqIdx(LEYE);
   RIRIS_IDX=uniqIdx(RIRIS); LIRIS_IDX=uniqIdx(LIRIS);
+  LIPS_IDX=uniqIdx(FaceLandmarker.FACE_LANDMARKS_LIPS);
 
   JOBS={
     face:{ msg:'Лице на місці', set:v=>FL=v,
@@ -842,7 +855,7 @@ function resetSmooth(){
 function bsMap(cats){ const m={}; for(const c of cats) m[c.categoryName]=c.score; return m; }
 function postFace(now){
   const lms=faceRes&&faceRes.faceLandmarks;
-  if(!lms||!lms.length){ if(FF.f) FF.f.reset(); AF.reset(); hasPose=false; hasDist=false; gazeL=gazeR=null; faceBB=null; return; }
+  if(!lms||!lms.length){ lipBox=null; if(FF.f) FF.f.reset(); AF.reset(); hasPose=false; hasDist=false; gazeL=gazeR=null; faceBB=null; return; }
   // Блендшейпи -> 5 метрів
   const bsl=faceRes.faceBlendshapes;
   if(bsl&&bsl.length){
@@ -852,6 +865,8 @@ function postFace(now){
     meters.brow  =ema(meters.brow  ,Math.max(g('browInnerUp'),(g('browOuterUpLeft')+g('browOuterUpRight'))/2));
     meters.squint=ema(meters.squint,(g('eyeSquintLeft')+g('eyeSquintRight'))/2);
     meters.jaw   =ema(meters.jaw   ,g('jawOpen'));
+    lipB.jaw=g('jawOpen'); lipB.pucker=g('mouthPucker'); lipB.funnel=g('mouthFunnel');
+    lipB.smile=(g('mouthSmileLeft')+g('mouthSmileRight'))/2; lipB.press=(g('mouthPressLeft')+g('mouthPressRight'))/2; lipB.close=g('mouthClose');
     const bl=(g('eyeBlinkLeft')+g('eyeBlinkRight'))/2;
     meters.blink =ema(meters.blink ,bl,0.5);
     if(!blinkClosed && bl>0.55){ blinkClosed=true; blinkCount++; closedAt=now; }
@@ -896,6 +911,7 @@ function postFace(now){
   } else hasDist=false;
   gazeR={ cx:R.cx, cy:R.cy, dx:R.cx-R.ex, dy:R.cy-R.ey };
   gazeL={ cx:L.cx, cy:L.cy, dx:L.cx-L.ex, dy:L.cy-L.ey };
+  if(lipOn) lipStep(lm,vw,vh,now);
   if(maskOn && maskImg && TRIS) renderWarp(lm,vw,vh);
   else warpBox=null;
 }
@@ -1293,6 +1309,11 @@ function draw(){
     }
   }
 
+  // 3b. Губи: рамка ROI рота
+  if(lipOn && lipBox){
+    ctx.strokeStyle=lipSpeak?WHT:ACC; ctx.lineWidth=lipSpeak?2:1;
+    ctx.strokeRect(ox+lipBox.x*dw,oy+lipBox.y*dh,lipBox.w*dw,lipBox.h*dh);
+  }
   // 4. Руки (з GestureRecognizer)
   if(layer.gest && handsOK.length){
     for(const lm of handsOK){
@@ -1786,6 +1807,92 @@ $('e-ply').addEventListener('click',()=>{ setPane(null); doExport('ply'); });
 $('e-obj').addEventListener('click',()=>{ setPane(null); doExport('obj'); });
 $('e-glb').addEventListener('click',()=>{ setPane(null); doExport('glb'); });
 
+// ── СУФЛЕР ПО ГУБАХ (працює при вимкненому мікрофоні) ──
+// Конвеєр: ROI рота 88×88 (сірий) → детектор мовлення по руху губ → віземи (форма рота)
+// → сегмент кадрів POST-ом на VSR-сервер (cfg.vsrUrl) → текст у суфлер і стенограму.
+const lipB={ jaw:0, pucker:0, funnel:0, smile:0, press:0, close:0 };
+const LS=88, lipCv=document.createElement('canvas'), lipX=lipCv.getContext('2d',{ willReadFrequently:true });
+lipCv.width=lipCv.height=LS;
+let lipOn=false, lipBox=null, lipSpeak=false, lipAct=0, lipPrevOp=0, lipLastMove=0, lipLast='', lipVis=[],
+    lipFrames=[], lipText='', lipBusy=false, lipWarned=false, lipTick=0;
+const lipLine=$('lline');
+function syncSubs(){
+  subsEl.classList.toggle('on',micOn||lipOn);
+  subsEl.classList.toggle('lip',lipOn);
+  eqc.style.display=micOn?'block':'none';
+}
+function lipUi(){
+  if(!lipOn) return;
+  lipLine.textContent=(lipSpeak?'● ':'○ ')+lipVis.join(' ')+(lipBusy?'  …розпізнаю':'')+(lipText?'\n'+lipText:'');
+}
+function lipStep(lm,vw,vh,now){
+  let mnx=1,mny=1,mxx=0,mxy=0;
+  for(const i of LIPS_IDX){ const p=lm[i]; if(p.x<mnx)mnx=p.x; if(p.x>mxx)mxx=p.x; if(p.y<mny)mny=p.y; if(p.y>mxy)mxy=p.y; }
+  const side=Math.min(vw,vh,Math.max((mxx-mnx)*vw,(mxy-mny)*vh)*1.7+8);
+  const sx=Math.max(0,Math.min(vw-side,(mnx+mxx)/2*vw-side/2)), sy=Math.max(0,Math.min(vh-side,(mny+mxy)/2*vh-side/2));
+  lipBox={ x:sx/vw, y:sy/vh, w:side/vw, h:side/vh };
+  const ow=Math.hypot((lm[78].x-lm[308].x)*vw,(lm[78].y-lm[308].y)*vh)||1;
+  const op=Math.hypot((lm[13].x-lm[14].x)*vw,(lm[13].y-lm[14].y)*vh)/ow;
+  lipAct=ema(lipAct,Math.abs(op-lipPrevOp)*10,0.35); lipPrevOp=op;
+  if(!lipSpeak && lipAct>0.25){ lipSpeak=true; lipVis=[]; lipLast=''; lipFrames=[]; lipLastMove=now; }
+  if(lipSpeak){
+    if(lipAct>0.12) lipLastMove=now;
+    const v=visemeOf(lipB);
+    if(v!==lipLast){ lipLast=v; lipVis.push(v); if(lipVis.length>24) lipVis.shift(); }
+    lipX.drawImage(srcEl||vid,sx,sy,side,side,0,0,LS,LS);
+    const d=lipX.getImageData(0,0,LS,LS).data, g=new Uint8Array(LS*LS);
+    for(let i=0;i<g.length;i++) g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
+    if(lipFrames.length<220) lipFrames.push(g);
+    if(now-lipLastMove>700){ lipSpeak=false; lipFlush(); }
+  }
+  if(++lipTick%4===0) lipUi();
+}
+async function lipRecognize(fr){
+  const buf=new Uint8Array(fr.length*LS*LS);
+  fr.forEach((f,i)=>buf.set(f,i*LS*LS));
+  const r=await fetch(cfg.vsrUrl,{ method:'POST', body:buf,
+    headers:{ 'Content-Type':'application/octet-stream', 'X-Frames':String(fr.length), 'X-Size':String(LS), 'X-Lang':cfg.lang } });
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  return String(j.text||'').trim();
+}
+async function lipFlush(){
+  const fr=lipFrames; lipFrames=[];
+  if(fr.length<8){ lipUi(); return; }
+  if(!cfg.vsrUrl){
+    if(!lipWarned){ lipWarned=true; toast('VSR-сервер не задано: тільки віземи (Налашт → ГУБИ).',3200); }
+    lipUi(); return;
+  }
+  lipBusy=true; lipUi();
+  try{
+    const t=await lipRecognize(fr);
+    if(t){
+      lipText=t; steno.push({ ts:clk(), text:'[губи] '+t });
+      if(steno.length>1000) steno.shift();
+      if(openPane==='p-voice') renderSteno();
+    }
+  }catch(e){ toast('VSR: '+((e&&e.message)||'помилка')); }
+  lipBusy=false; lipUi();
+}
+$('b-lip').addEventListener('click',()=>{
+  if(!lipOn){
+    if(!FL){ toast('Лице ще вантажиться, зачекай.'); return; }
+    if(!layer.face){ layer.face=true; $('c-face').classList.remove('off'); }
+    lipOn=true; lipFrames=[]; lipVis=[]; lipSpeak=false; lipText='';
+    toast('Суфлер по губах. Можна без мікрофона.');
+  } else { lipOn=false; lipBox=null; lipSpeak=false; lipFrames=[]; }
+  $('b-lip').classList.toggle('on',lipOn);
+  syncSubs(); lipUi();
+});
+$('g-vsr').textContent=cfg.vsrUrl?'ВКЛ':'ЗАДАТИ';
+$('g-vsr').addEventListener('click',()=>{
+  const u=prompt('URL VSR-сервера (POST, байти кадрів 88×88; порожньо = вимкнути):',cfg.vsrUrl||'');
+  if(u===null) return;
+  cfg.vsrUrl=u.trim(); saveCfg();
+  $('g-vsr').textContent=cfg.vsrUrl?'ВКЛ':'ЗАДАТИ';
+  toast(cfg.vsrUrl?'VSR-сервер задано.':'VSR-сервер вимкнено.');
+});
+
 // ── СКРІН І ЗАПИС ЕКРАНА ──────────────────────────────
 const rcv=document.createElement('canvas'), rcx=rcv.getContext('2d');
 let recOn=false, shotReq=false, recorder=null, recChunks=[], recT0=0, recTick=0, recMime='';
@@ -1930,7 +2037,7 @@ $('st-e').addEventListener('click',()=>setTab(false));
 $('st-3').addEventListener('click',()=>setTab(true));
 $('b-set').addEventListener('click',()=>setPane('p-set'));
 $('b-more').addEventListener('click',()=>setPane('p-more'));
-for(const id of ['b-flip','b-shot','b-mask','b-dive']) $(id).addEventListener('click',()=>{ if(openPane==='p-more') setPane(null); });
+for(const id of ['b-flip','b-shot','b-mask','b-dive','b-lip']) $(id).addEventListener('click',()=>{ if(openPane==='p-more') setPane(null); });
 cv.addEventListener('pointerdown',()=>{ if(openPane) setPane(null); });
 {
   let sy=null;
@@ -2151,7 +2258,7 @@ async function setMic(on){
     srcNode.connect(analy);
     micOn=true;
     finText=''; sfin.textContent=''; sint.textContent='';
-    subsEl.classList.add('on');
+    syncSubs();
     $('v-mic').classList.remove('off');
     recWant=true; startRec();
     eqLoop();
@@ -2162,7 +2269,7 @@ async function setMic(on){
     for(const t of micTracks) t.enabled=false;
     if(srcNode){ try{ srcNode.disconnect(); }catch(_){} srcNode=null; }
     analy=null; micLevel=0;
-    subsEl.classList.remove('on');
+    syncSubs();
     $('v-mic').classList.add('off');
     if(THREE) applyPt(1);
   }
@@ -2307,7 +2414,7 @@ function suspendAV(){
   if(srcNode){ try{ srcNode.disconnect(); }catch(_){} srcNode=null; }
   try{ actx&&actx.close(); }catch(_){}
   actx=null; analy=null; micOn=false; micLevel=0;
-  subsEl.classList.remove('on');
+  syncSubs();
   $('v-mic').classList.add('off');
 }
 async function resumeAV(){
